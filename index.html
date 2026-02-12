@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Employee Attendance Management</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f9;
+            text-align: center;
+            padding: 30px;
+        }
+
+        .container {
+            background: white;
+            width: 700px;
+            margin: auto;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0px 0px 10px rgba(0,0,0,0.1);
+        }
+
+        input, button {
+            padding: 8px;
+            margin: 5px;
+        }
+
+        button {
+            cursor: pointer;
+            background-color: #007bff;
+            color: white;
+            border: none;
+        }
+
+        .delete-btn {
+            background-color: red;
+        }
+
+        table {
+            width: 100%;
+            margin-top: 15px;
+            border-collapse: collapse;
+        }
+
+        table, th, td {
+            border: 1px solid #ccc;
+        }
+
+        th, td {
+            padding: 8px;
+        }
+
+        th {
+            background-color: #007bff;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Employee Attendance Management System</h2>
+
+    <input type="text" id="empName" placeholder="Enter Employee Name">
+    <button onclick="addEmployee()">Add Employee</button>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Present</th>
+                <th>Absent</th>
+                <th>Attendance %</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody id="empTable"></tbody>
+    </table>
+</div>
+
+<script>
+    function getEmployees() {
+        return JSON.parse(localStorage.getItem("employees")) || [];
+    }
+
+    function saveEmployees(data) {
+        localStorage.setItem("employees", JSON.stringify(data));
+    }
+
+    function addEmployee() {
+        let name = document.getElementById("empName").value.trim();
+        if (!name) {
+            alert("Enter employee name");
+            return;
+        }
+
+        let employees = getEmployees();
+
+        employees.push({
+            id: Date.now(),
+            name: name,
+            present: 0,
+            absent: 0
+        });
+
+        saveEmployees(employees);
+        document.getElementById("empName").value = "";
+        displayEmployees();
+    }
+
+    function markAttendance(id, type) {
+        let employees = getEmployees();
+
+        employees = employees.map(emp => {
+            if (emp.id === id) {
+                if (type === "present") emp.present++;
+                if (type === "absent") emp.absent++;
+            }
+            return emp;
+        });
+
+        saveEmployees(employees);
+        displayEmployees();
+    }
+
+    function deleteEmployee(id) {
+        let employees = getEmployees();
+        employees = employees.filter(emp => emp.id !== id);
+        saveEmployees(employees);
+        displayEmployees();
+    }
+
+    function displayEmployees() {
+        let employees = getEmployees();
+        let table = document.getElementById("empTable");
+        table.innerHTML = "";
+
+        employees.forEach(emp => {
+            let total = emp.present + emp.absent;
+            let percent = total === 0 ? 0 : ((emp.present / total) * 100).toFixed(1);
+
+            table.innerHTML += `
+                <tr>
+                    <td>${emp.name}</td>
+                    <td>${emp.present}</td>
+                    <td>${emp.absent}</td>
+                    <td>${percent}%</td>
+                    <td>
+                        <button onclick="markAttendance(${emp.id}, 'present')">Present</button>
+                        <button onclick="markAttendance(${emp.id}, 'absent')">Absent</button>
+                        <button class="delete-btn" onclick="deleteEmployee(${emp.id})">Delete</button>
+                    </td>
+                </tr>
+            `;
+        });
+    }
+
+    window.onload = displayEmployees;
+</script>
+
+</body>
+</html>
